@@ -1,0 +1,7 @@
+export class AudioEngine{
+ constructor(){this.ctx=null;this.master=.8;this.sfx=.8;this.music=.35;this.started=false;this.nodes=[]}
+ start(){if(this.started)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;this.ctx=new AC();this.started=true;const osc=this.ctx.createOscillator(),gain=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();osc.type='sine';osc.frequency.value=48;filter.type='lowpass';filter.frequency.value=110;gain.gain.value=.018*this.music*this.master;osc.connect(filter).connect(gain).connect(this.ctx.destination);osc.start();this.nodes.push({gain,base:.018})}
+ set(kind,v){this[kind]=Number(v);if(kind==='music'&&this.nodes[0])this.nodes[0].gain.gain.setTargetAtTime(.018*this.music*this.master,this.ctx.currentTime,.08);if(kind==='master'&&this.nodes[0])this.nodes[0].gain.gain.setTargetAtTime(.018*this.music*this.master,this.ctx.currentTime,.08)}
+ tone(freq=180,duration=.08,wave='square'){if(!this.ctx)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=wave;o.frequency.value=freq;g.gain.setValueAtTime(.0001,this.ctx.currentTime);g.gain.exponentialRampToValueAtTime(Math.max(.0002,.045*this.sfx*this.master),this.ctx.currentTime+.008);g.gain.exponentialRampToValueAtTime(.0001,this.ctx.currentTime+duration);o.connect(g).connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+duration+.02)}
+ mine(){this.tone(105,.11,'sawtooth')} click(){this.tone(520,.045,'sine')} scare(){this.tone(42,.65,'sawtooth')}
+}
